@@ -1,0 +1,16 @@
+# Artefacts de build
+build/
+
+# Code recompilé depuis le XEX (propriétaire, régénéré par `rexglue codegen`)
+generated/
+
+# Données du jeu (XEX, assets) — référencées via game_root dans le manifeste,
+# jamais commitées ici.
+assets/
+private/
+*.iso
+*.xex
+
+# Journaux d'exécution
+logs/
+*.log

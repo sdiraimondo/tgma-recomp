@@ -1,0 +1,203 @@
+# Limites de fonctions manquées par la découverte automatique (codegen ReXGlue).
+# Cibles de branchement (b) hors de toute fonction découverte : la validation
+# du codegen échoue tant qu'elles ne sont pas déclarées comme entrées de fonction.
+# Format name-only : l'étendue est déterminée par l'analyse de flux de contrôle
+# (cf. config/functions_scan.toml de KetsuiRecomp).
+
+# Cible de 2 branches (depuis 0x820EF12C et 0x820EC474).
+[functions."0x820E2C40"]
+name = "fn_820E2C40"
+
+# Cible d'une branche (depuis 0x8215DE30).
+[functions."0x8215DBF8"]
+name = "fn_8215DBF8"
+
+# --- Cibles d'appels indirects manquées (scan des sections de données de
+# l'image guest à l'exécution, voir docs/NOTES.md). Filtrage : précédées d'une
+# frontière de fonction (blr/nop/zero/b), premier mot = instruction plausible.
+[functions."0x820ADCFC"]
+name = "ind_820ADCFC"
+
+[functions."0x820AF844"]
+name = "ind_820AF844"
+
+[functions."0x820B138C"]
+name = "ind_820B138C"
+
+[functions."0x820B2A88"]
+name = "ind_820B2A88"
+
+[functions."0x820B2A98"]
+name = "ind_820B2A98"
+
+[functions."0x820B2ABC"]
+name = "ind_820B2ABC"
+
+[functions."0x820B3070"]
+name = "ind_820B3070"
+
+[functions."0x820B38F4"]
+name = "ind_820B38F4"
+
+[functions."0x820B3904"]
+name = "ind_820B3904"
+
+[functions."0x820B8200"]
+name = "ind_820B8200"
+
+[functions."0x820C9104"]
+name = "ind_820C9104"
+
+[functions."0x820E16E8"]
+name = "ind_820E16E8"
+
+[functions."0x820E1D00"]
+name = "ind_820E1D00"
+
+[functions."0x820E2938"]
+name = "ind_820E2938"
+
+[functions."0x820E2948"]
+name = "ind_820E2948"
+
+[functions."0x820E2950"]
+name = "ind_820E2950"
+
+[functions."0x820E2958"]
+name = "ind_820E2958"
+
+[functions."0x820E2960"]
+name = "ind_820E2960"
+
+[functions."0x820E4E18"]
+name = "ind_820E4E18"
+
+[functions."0x820ECF30"]
+name = "ind_820ECF30"
+
+[functions."0x820ECF40"]
+name = "ind_820ECF40"
+
+[functions."0x820ECF48"]
+name = "ind_820ECF48"
+
+[functions."0x820ECF50"]
+name = "ind_820ECF50"
+
+[functions."0x820ECF58"]
+name = "ind_820ECF58"
+
+[functions."0x820ECF80"]
+name = "ind_820ECF80"
+
+[functions."0x820ECF88"]
+name = "ind_820ECF88"
+
+[functions."0x820ECF98"]
+name = "ind_820ECF98"
+
+[functions."0x820ECFA8"]
+name = "ind_820ECFA8"
+
+[functions."0x820EF3F8"]
+name = "ind_820EF3F8"
+
+[functions."0x820EF408"]
+name = "ind_820EF408"
+
+[functions."0x820EF410"]
+name = "ind_820EF410"
+
+[functions."0x820EF418"]
+name = "ind_820EF418"
+
+[functions."0x820EF420"]
+name = "ind_820EF420"
+
+[functions."0x820EF428"]
+name = "ind_820EF428"
+
+[functions."0x820EF430"]
+name = "ind_820EF430"
+
+[functions."0x820EF450"]
+name = "ind_820EF450"
+
+[functions."0x820EF458"]
+name = "ind_820EF458"
+
+[functions."0x820EF468"]
+name = "ind_820EF468"
+
+[functions."0x820EF478"]
+name = "ind_820EF478"
+
+[functions."0x8211C0C8"]
+name = "ind_8211C0C8"
+
+[functions."0x821281A0"]
+name = "ind_821281A0"
+
+[functions."0x8216C1BC"]
+name = "ind_8216C1BC"
+
+[functions."0x821C2BD0"]
+name = "ind_821C2BD0"
+
+[functions."0x8222902C"]
+name = "ind_8222902C"
+
+[functions."0x8222ACE0"]
+name = "ind_8222ACE0"
+
+[functions."0x8222AD28"]
+name = "ind_8222AD28"
+
+[functions."0x8222AEDC"]
+name = "ind_8222AEDC"
+
+[functions."0x8222AF1C"]
+name = "ind_8222AF1C"
+
+[functions."0x82311704"]
+name = "ind_82311704"
+
+[functions."0x82316598"]
+name = "ind_82316598"
+
+[functions."0x8231E8CC"]
+name = "ind_8231E8CC"
+
+[functions."0x8231ED54"]
+name = "ind_8231ED54"
+
+[functions."0x8231F1EC"]
+name = "ind_8231F1EC"
+
+[functions."0x8231F284"]
+name = "ind_8231F284"
+
+[functions."0x82320AFC"]
+name = "ind_82320AFC"
+
+[functions."0x82321310"]
+name = "ind_82321310"
+
+[functions."0x82324A68"]
+name = "ind_82324A68"
+
+[functions."0x8232DB88"]
+name = "ind_8232DB88"
+
+[functions."0x8232DC7C"]
+name = "ind_8232DC7C"
+
+[functions."0x8232E530"]
+name = "ind_8232E530"
+
+[functions."0x82331C14"]
+name = "ind_82331C14"
+
+[functions."0x8233AFF8"]
+name = "ind_8233AFF8"
+

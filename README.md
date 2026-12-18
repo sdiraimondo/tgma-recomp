@@ -1,7 +1,7 @@
 # Portage ReXGlue de Tetris the Grand Master Ace (Xbox 360 → PC/Linux)
 
 Portage du jeu vers le **SDK ReXGlue** (recompilation PPC→C++ + émulation GPU
-Xbox 360 via Vulkan), approach validée après une première tentative avec un
+Xbox 360 via Vulkan), approche validée après une première tentative avec un
 runtime maison (projet frère `tgma-recomp`, conservé comme référence).
 
 ## État au 2026-12-18
@@ -12,25 +12,39 @@ runtime maison (projet frère `tgma-recomp`, conservé comme référence).
 - ✅ Lancement : fenêtre SDL/X11, plugin GPU `librexgpu-xenos.so` staged,
   Vulkan (Intel HD 520 / llvmpipe).
 - ✅ **Rendu** : le jeu présente des frames 1280x720 (~40-60 i/s, logs
-  `XELOG_GPU PRESENT`) pendant ~20 s après le démarrage.
-- ❌ Crash après ~20 s de rendu (SIGSEGV dans l'init audio du jeu, global
-  « périphérique audio courant » remis à 0 puis déséreferencé — analyse en
-  cours, voir plus bas).
+  `XELOG_GPU PRESENT`) pendant ~20 s après le démarrage. Vérifié aussi sous
+  Xvfb :99 + llvmpipe (193 PRESENT/15 s, 0 violation).
+- ✅ Audio : SDL3 rebuildé avec pipewire+pulseaudio (en-têtes/libs dev dans
+  `/tmp/opencode/devprefix`, via `PKG_CONFIG_PATH`) ; auparavant seul le
+  driver *dummy* était compilé et `SDL_InitSubSystem(SDL_INIT_AUDIO)`
+  échouait → bourbier de violations guest `read 0x14`.
+- ❌ Crash restant : le jeu meurt après ~20 s de rendu (SIGSEGV/SIGFPE/SIGBUS
+  selon la pression mémoire) dans l'init/moteur audio du jeu — analyse plus
+  bas et dans `tgma-recomp/docs/NOTES.md`.
+- ⚠️ **Pression mémoire** : la machine (7.7 Go RAM, swap Nearly full) est
+  juste pour le jeu + le SDK (arène guest + tampon vidéo 512 Mo commités).
+  En pénurie, `Memory::Initialize` meurt en SIGBUS et les crashs changent de
+  place. Fermer le navigateur etc. avant de jouer.
 
 ## Lancement
 
 ```sh
+./run.sh                      # ou :
 export LD_LIBRARY_PATH=/tmp/opencode/rexglue-sdk/out/linux-amd64:/tmp/opencode/devprefix/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
-./build/tgma --gpu_plugin xenos --game_data_root /home/stephane/Dev/tgma-recomp/private/iso_extract
+./build/tgma --game_data_root /home/stephane/Dev/tgma-recomp/private/iso_extract
 ```
 
 Notes :
 
-- `--gpu_plugin xenos` est **requis** (cvar vide = pas d'émulation GPU, écran noir).
-- Les logs écrits dans `build/logs/tgma_NNN.log` (niveaux : `--log_level debug`).
-- Si aucun périphérique audio n'est disponible, le jeu spamme des violations
-  d'accès guest (`read of guest 0x14`) : un périphérique de lecture doit exister
-  (SDL3 init audio).
+- `gpu_plugin` vaut `xenos` par défaut (mis dans `TgmaApp::OnPreSetup`) ;
+  sans émulation GPU : écran noir + bourbier de violations.
+- Un **périphérique audio doit être joignable** (pipewire/pulse via les
+  sockets dans `/run/user/$UID`) : sinon le jeu spamme `read of guest 0x14`
+  et ne rend jamais.
+- Les logs écrits dans `build/logs/tgma_NNN.log` (niveaux : `--log_level debug` ;
+  les lignes `PRESENT` sont au niveau debug).
+- Test sans carte graphique/X : `Xvfb :99` (binaire dans devprefix) +
+  `--vulkan_device 1` (llvmpipe) + `DISPLAY=:99`.
 
 ## Build (sans sudo, toolchain locale)
 
@@ -59,6 +73,11 @@ locaux pour builder sans sudo avec clang 18 :
 2. `src/graphics/CMakeLists.txt` : includes Wayland/XCB du préfixe de dev
    (`REXGLUE_DEV_PREFIX`) pour `rexgpu-xenos`.
 
+Pour que SDL3 compile avec pipewire/pulseaudio (audio réel), il faut que
+`pkg-config` trouve `libpipewire-0.3` et `libpulse` dans devprefix, puis
+purger le cache CMake : `cmake -U "SDL_PIPEWIRE*" -U "SDL_PULSEAUDIO*"
+-U "PC_PIPEWIRE*" -U "PC_PULSE*" ...` avant de reconfigurer.
+
 ## Fonctions manquantes (`config/functions.toml`)
 
 La découverte automatique du codegen manque des cibles d'appels indirects
@@ -72,7 +91,7 @@ La découverte automatique du codegen manque des cibles d'appels indirects
   `tgma-recomp/docs/NOTES.md`. Sans ces entrées le jeu meurt sur
   `InvalidFunctionTrap` (ex. `0x8233AFF8`) ou spammedes violations d'accès.
 
-## Crash audio restant (analyse en cours)
+## Crash restant (analyse en cours)
 
 - SIGSEGV déterministe sous gdb : `sub_820E5E08` (tgma_recomp.20.cpp) lit le
   global `0x823DB0A0` (« périphérique audio courant ») à 0 et déséférence +20.
@@ -80,5 +99,12 @@ La découverte automatique du codegen manque des cibles d'appels indirects
   unregister (`sub_820DB100`, met 0) 3 fois pendant l'init, dernière écriture
   = 0, puis crash ~20 s plus tard (pendant le rendu, chaînes de pipelines
   neuves → transition d'écran/music title theme probable).
-- Périphérique hôte : « System audio playback device » 6 canaux 48 kHz (le jeu
-  attend sans doute une topologie stéréo ; le SDK downmix côté hôte).
+- Autres variations : SIGFPE (run avec rendu 23 s), SIGBUS dans un helper
+  memcpy (`sub_8230FE80`) appelé depuis l'init audio (`sub_82222BB8`), ou
+  SIGBUS dans `Memory::Initialize` sous pression mémoire.
+- Périphérique hôte : « System audio playback device » 6 canaux 48 kHz (le
+  SDK demande 6ch et downmixe côté hôte ; au jeu le SDK annonce du stéréo,
+  `XAudioGetSpeakerConfig` = 0x00010001).
+- Pistes : lifecycle device audio du jeu vs émulation XAudio du SDK ;
+  « Too few processor cores » (4 cœurs hôte vs 3 Xenon) peut influencer
+  l'ordonnancement ; pression mémoire hôte ( voir plus haut).

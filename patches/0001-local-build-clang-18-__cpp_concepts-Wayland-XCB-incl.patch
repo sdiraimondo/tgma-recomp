@@ -1,0 +1,55 @@
+From c80ae55ad80aeb69b956b630d639171fbfebfd22 Mon Sep 17 00:00:00 2001
+From: "Stephane (local port)" <stephane@local>
+Date: Sat, 19 Dec 2026 12:37:42 +0100
+Subject: [PATCH 1/3] local build: clang 18 __cpp_concepts + Wayland/XCB
+ includes via REXGLUE_DEV_PREFIX
+
+---
+ CMakeLists.txt              |  4 ++++
+ src/graphics/CMakeLists.txt | 15 +++++++++++++++
+ 2 files changed, 19 insertions(+)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 9b3cdf5..67037ad 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -243,6 +243,10 @@ endif()
+ # Third-party dependencies (vendored sources only)
+ add_subdirectory(thirdparty)
+ 
++# Patch local : clang 18 annonce __cpp_concepts=201907 ; le <expected> de
++# libstdc++ exige >= 202002L.
++add_compile_definitions(__cpp_concepts=202002L)
++
+ # Enable warnings after thirdparty
+ add_compile_options(
+     -Wall
+diff --git a/src/graphics/CMakeLists.txt b/src/graphics/CMakeLists.txt
+index 0d8f8af..a12d64d 100644
+--- a/src/graphics/CMakeLists.txt
++++ b/src/graphics/CMakeLists.txt
+@@ -110,6 +110,21 @@ target_include_directories(rexgpu-xenos PRIVATE
+     ${REXGLUE_ROOT}  # For thirdparty/dxbc/DXBCChecksum.h include
+ )
+ 
++# Patch local : le plugin inclut rex/ui/vulkan/api.h, qui tire
++# <wayland-client.h> et (via VK_USE_PLATFORM_XCB_KHR) <xcb/xcb.h> ; sans sudo,
++# ces en-têtes viennent du préfixe de dev (variable CMake ou env).
++set(_rex_dev_prefix "")
++if(REXGLUE_DEV_PREFIX)
++    set(_rex_dev_prefix "${REXGLUE_DEV_PREFIX}")
++elseif(DEFINED ENV{REXGLUE_DEV_PREFIX} AND NOT "$ENV{REXGLUE_DEV_PREFIX}" STREQUAL "")
++    set(_rex_dev_prefix "$ENV{REXGLUE_DEV_PREFIX}")
++endif()
++if(_rex_dev_prefix)
++    target_include_directories(rexgpu-xenos PRIVATE
++        "${_rex_dev_prefix}/usr/include"
++    )
++endif()
++
+ target_compile_options(rexgpu-xenos PRIVATE -Wno-unused-variable)
+ 
+ rex_target_pch(rexgpu-xenos
+-- 
+2.43.0
+

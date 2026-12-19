@@ -33,6 +33,26 @@ runtime maison (projet frère `tgma-recomp`, conservé comme référence).
   ses sauvegardes ; elles sont écrites dans
   `~/.local/share/tgma/<XUID>/434107D2/` (ex. `00000001/Setting/savegame.txt`).
 
+## Version v1.0.0 (2026-12-19)
+
+Première version finale jouable : rendu/audio OK, plus de crash, menu et
+gameplay accessibles au clavier, correctif d'énumération des sauvegardes.
+
+- Tag git : `v1.0.0`.
+- Paquet binaire autonome Linux amd64 : `./make_release.sh` (défaut `v1.0.0`)
+  génère `dist/tgma-v1.0.0-linux-amd64/` et son archive
+  `dist/tgma-v1.0.0-linux-amd64.tar.gz` (+ SHA256).
+- Le paquet contient `tgma`, `librexruntime.so`, `librexgpu-xenos.so`, les
+  bibliothèques chargées dynamiquement par SDL3 (`libX11.so`,
+  `libXcursor.so`, `libpipewire-0.3.so`, `libpulse.so`, etc. avec leurs liens
+  non versionnés), `run.sh`,
+  `run_mnk.sh`, `run_keyboard.sh`, `controls.toml`, `README.md`,
+  `version.txt` et `SHA256SUMS`. Les données du jeu (XEX/assets, non libres)
+  ne sont pas incluses : placer `game_data/` à côté des lanceurs ou définir
+  `GAME_ROOT=/chemin/vers/iso_extract`.
+- Les correctifs locaux du SDK sont archivés dans `patches/` (format
+  `git format-patch`, à appliquer sur le SDK ReXGlue v0.10.0 pour reconstruire).
+
 ## Lancement
 
 ```sh

@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # Lance TGM Ace (portage ReXGlue) avec les contrôles clavier activés.
 #
-# Pré-requis :
-#   - SDK ReXGlue buildé dans /tmp/opencode/rexglue-sdk
-#   - projet buildé (build/tgma) avec le plugin GPU staged à côté
-#   - un serveur X (DISPLAY) ou Xvfb (:99)
-#   - un périphérique audio joignable (pipewire/pulse) sinon violations guest
+# Fonctionne :
+#   - depuis le dépôt (binary build/tgma, libs SDK locale /tmp/opencode/...)
+#   - depuis un paquet autonome (tgma, librexruntime.so et
+#     librexgpu-xenos.so à côté de ce script, ex. dist/tgma-v1.0.0-linux-amd64)
 #
 # Contrôles clavier (mnk_mode=true) :
 #   Entrée         : Start      (démarrer la partie / valider)
@@ -20,30 +19,57 @@
 #   I/K/J/L        : Stick droit
 #   Shift+Flèches  : D-pad
 #
+# Données du jeu (non incluses) : définir GAME_ROOT ou placer les données
+# dans game_data/ à côté du script.
+#
 # Usage : ./run_keyboard.sh [--vulkan_device N] [autres options du jeu]
 set -euo pipefail
-cd "$(dirname "$0")"
+HERE="$(cd "$(dirname "$0")" && pwd)"
 
-export LD_LIBRARY_PATH="/tmp/opencode/rexglue-sdk/out/linux-amd64:/tmp/opencode/devprefix/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}"
+# Libs : paquet autonome si présent, sinon SDK/toolchain de dev.
+if [ -f "$HERE/librexruntime.so" ] && [ -f "$HERE/librexgpu-xenos.so" ]; then
+  LIB_DIRS="$HERE"
+  BIN="$HERE/tgma"
+else
+  LIB_DIRS="/tmp/opencode/rexglue-sdk/out/linux-amd64:/tmp/opencode/devprefix/usr/lib/x86_64-linux-gnu"
+  BIN="$HERE/build/tgma"
+fi
+export LD_LIBRARY_PATH="$LIB_DIRS${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
+if [ ! -x "$BIN" ]; then
+  echo "Erreur : binaire introuvable : $BIN" >&2
+  exit 1
+fi
+
+# Racine des données du jeu : $GAME_ROOT, game_data/ local, ou arborescence dev.
+if [ -z "${GAME_ROOT:-}" ]; then
+  for _c in \
+      "$HERE/game_data" \
+      "$HERE/../tgma-recomp/private/iso_extract" \
+      "$HERE/../../tgma-recomp/private/iso_extract" \
+      "$HERE/../../../tgma-recomp/private/iso_extract" \
+      "/home/stephane/Dev/tgma-recomp/private/iso_extract"; do
+    if [ -f "$_c/default.xex" ]; then GAME_ROOT="$_c"; break; fi
+  done
+fi
 GAME_ROOT="${GAME_ROOT:-/home/stephane/Dev/tgma-recomp/private/iso_extract}"
+if [ ! -f "$GAME_ROOT/default.xex" ]; then
+  echo "Erreur : données du jeu introuvables dans '$GAME_ROOT' (définir GAME_ROOT)." >&2
+  exit 1
+fi
 
 # Nettoie les segments shm orphelins du SDK (cause des SIGBUS) s'il n'y a
-# pas d'instance en cours.
+# pas d'instance vivante (les processus zombies sont ignorés).
 if ! ps -C tgma -o stat= 2>/dev/null | grep -qv '^Z'; then
   rm -f /dev/shm/xenia_memory_* 2>/dev/null || true
 fi
 
 # gpu_plugin=xenos est le défaut de l'app (TgmaApp::OnPreSetup).
 # mnk_mode=true active l'émulation clavier/souris.
-# Les keybinds sont passés en ligne de commande (le fichier config/controls.toml
-# est une référence ; le chargement automatique du TOML dépend du chemin
-# config_path du SDK qui n'est pas garanti).
-#
-# PAS de --keybind_guide="" ici : le défaut SDK est déjà vide, et un flag CLI11
-# à valeur vide (--opt=) avale l'argument suivant — --game_data_root serait
-# consommé silencieusement (allow_extras) et le jeu refuserait de démarrer.
-exec ./build/tgma \
+# Les keybinds sont passés en ligne de commande (config/controls.toml est une
+# référence). PAS de --keybind_guide="" : un flag CLI11 à valeur vide avale
+# l'argument suivant (--game_data_root serait consommé silencieusement).
+exec "$BIN" \
   --mnk_mode=true \
   --keybind_start="Return" \
   --keybind_back="Escape" \

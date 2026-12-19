@@ -1,0 +1,37 @@
+From 51948a67b755a4f9b77dd18ccd53339298b8ed6d Mon Sep 17 00:00:00 2001
+From: "Stephane (local port)" <stephane@local>
+Date: Sat, 19 Dec 2026 12:37:42 +0100
+Subject: [PATCH 2/3] xthread: init guest FPSCR on host threads (fixes unmasked
+ host FP exceptions -> SIGFPE in audio decoder)
+
+---
+ src/system/xthread.cpp | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/src/system/xthread.cpp b/src/system/xthread.cpp
+index 77bce25..9715d94 100644
+--- a/src/system/xthread.cpp
++++ b/src/system/xthread.cpp
+@@ -1449,6 +1449,19 @@ void XHostThread::Execute() {
+   // Let the kernel know we are starting.
+   kernel_state_->OnThreadExecute(this);
+ 
++  // Fix local : initialiser le FPSCR guest (masquage des exceptions FP hôte)
++  // avant d'exécuter du code guest sur ce thread hôte. Sans cela, le cache
++  // fpscr.csr du contexte reste à 0 et les opérations FPSCR recompilées
++  // (mtfsf/mffs, helpers de flush) écrivent 0 dans le MXCSR → toutes les
++  // exceptions FP sont démasquées → SIGFPE (FPE_FLTRES) dans libm/FFmpeg
++  // (ex. Audio Worker / XmaContext::PrepareDecoder). Miroir de
++  // XThread::Execute qui appelle ctx->fpscr.InitHost().
++  if (thread_state_) {
++    PPCContext* ctx = thread_state_->context();
++    if (ctx)
++      ctx->fpscr.InitHost();
++  }
++
+   int ret = host_fn_();
+ 
+   // Exit.
+-- 
+2.43.0
+

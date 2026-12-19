@@ -6,6 +6,7 @@
 
 #include <imgui.h>
 
+#include <rex/filesystem.h>
 #include <rex/logging.h>
 
 #include <algorithm>

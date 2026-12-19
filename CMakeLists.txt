@@ -15,6 +15,7 @@ set(TGMA_SOURCES
     src/main.cpp
     src/tgma_translation.cpp
     src/tgma_translation_data.cpp
+    src/game_root_dialog.cpp
 )
 
 if(WIN32)

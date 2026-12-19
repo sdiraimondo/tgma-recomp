@@ -8,9 +8,13 @@
 #include <rex/rex_app.h>
 #include <rex/memory.h>
 #include <rex/runtime.h>
+#include <rex/ui/imgui_drawer.h>
 #include <cstdio>
+#include <filesystem>
+#include <functional>
 
 #include "tgma_translation.h"
+#include "game_root_dialog.h"
 
 class TgmaApp : public rex::ReXApp {
  public:
@@ -22,8 +26,54 @@ class TgmaApp : public rex::ReXApp {
         PPCImageConfig));
   }
 
+  // Read game_root from config.ini (if --game_data_root was not already set on
+  // the command line) so the user does not need to pass it every time.
+  void OnConfigurePaths(rex::PathConfig& paths) override {
+    rex::ReXApp::OnConfigurePaths(paths);
+    if (paths.game_data_root.empty()) {
+      const auto& game_root = tgma_translation::game_root();
+      if (!game_root.empty()) {
+        paths.game_data_root = game_root;
+        REXLOG_INFO("[tgma] game_root from config.ini: {}", game_root.string());
+      }
+    }
+  }
+
+  // If no game data root is known (no CLI arg, no config.ini), show an ImGui
+  // folder picker dialog and wait for the user to pick one asynchronously.
+  std::optional<rex::PathConfig> OnFinalizePaths(
+      const rex::PathConfig& defaults,
+      std::function<void(rex::PathConfig)> resume) override {
+    if (!defaults.game_data_root.empty())
+      return defaults;
+
+    // Store the resume callback and show the folder picker.
+    game_root_resume_ = std::move(resume);
+
+    if (auto* drawer = imgui_drawer()) {
+      auto* dialog = new tgma::GameRootDialog(
+          drawer, [this](std::string chosen) {
+            rex::PathConfig paths;
+            paths.game_data_root = chosen;
+            // Keep other fields empty; the resume callback will fill in what
+            // ConstructRuntime needs (it only requires game_data_root to be
+            // non-empty and a valid directory).
+            if (game_root_resume_) {
+              auto cb = std::move(game_root_resume_);
+              game_root_resume_ = nullptr;
+              cb(std::move(paths));
+            }
+          });
+      drawer->AddDialog(dialog);
+      waiting_for_game_root_ = true;
+    } else {
+      REXLOG_ERROR("[tgma] cannot show game root picker: no ImGui drawer");
+    }
+
+    return std::nullopt;  // async: wait for the user to pick a folder
+  }
+
   void OnPostLoadXexImage() override {
-    REXLOG_INFO("[tgma] OnPostLoadXexImage reached");
     // Load the user configuration (config.ini: language = eng | jap) and,
     // when English is selected, patch the guest image strings loaded from
     // default.xex right after LoadXexImage() and before the guest module
@@ -84,4 +134,8 @@ class TgmaApp : public rex::ReXApp {
     rex::cvar::SetFlagByName("keybind_dpad_right", "Shift+Right");
     rex::cvar::SetFlagByName("keybind_guide", "");
   }
+
+ private:
+  std::function<void(rex::PathConfig)> game_root_resume_;
+  bool waiting_for_game_root_ = false;
 };

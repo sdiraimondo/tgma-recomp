@@ -1,9 +1,10 @@
 // tgma_translation.h
 //
-// English translation for TGM Ace (ReXGlue port).
+// English translation + application configuration for TGM Ace (ReXGlue port).
 //
-// Reads config.ini (key `language = eng | jap`) and, when English is selected,
-// patches the recompiled guest image strings loaded from default.xex:
+// Reads config.ini (keys `language = eng | jap` and `game_root = <path>`) and,
+// when English is selected, patches the recompiled guest image strings loaded
+// from default.xex:
 //   - in-place replacement for strings that fit in their existing slot
 //   - heap relocation (SystemHeapAlloc) + big-endian pointer-cell updates
 //     for strings that overflow their slot.
@@ -15,23 +16,28 @@
 #pragma once
 
 #include <cstdint>
+#include <filesystem>
 #include <rex/memory.h>
 
 namespace tgma_translation {
 
 // Configuration loaded from config.ini.
 struct TranslationConfig {
-    bool english = false;  // true = eng, false = jap (default)
+    bool english = false;                 // true = eng, false = jap (default)
+    std::filesystem::path game_root;      // game data folder (may be empty)
 };
 
 // Locates and parses config.ini.
 // Search order: TGMA_CONFIG env var, ./config.ini, <exe_dir>/config.ini,
-// <exe_dir>/../config.ini. Defaults to Japanese (english = false) when no
-// config file is found, preserving the v1.0.0 behaviour.
+// <exe_dir>/../config.ini. Defaults to Japanese (english = false) and empty
+// game_root when no config file is found, preserving the v1.0.0 behaviour.
 TranslationConfig load_translation_config();
 
 // Returns true once config has been loaded and English is selected.
 bool translation_enabled();
+
+// Returns the game_root path from config.ini (may be empty).
+const std::filesystem::path& game_root();
 
 // Applies the English string patch to guest memory. Must be called from
 // TgmaApp::OnPostLoadXexImage() (after LoadXexImage, before guest launch),

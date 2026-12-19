@@ -1,14 +1,13 @@
 // tgma_translation.cpp
 //
-// English translation runtime for TGM Ace (ReXGlue port).
-// See src/tgma_translation.h.
+// English translation + application configuration runtime for TGM Ace
+// (ReXGlue port). See src/tgma_translation.h.
 
 #include "tgma_translation.h"
 #include "tgma_translation_data.h"
 
 #include <rex/filesystem.h>
 #include <rex/logging.h>
-#include <rex/memory.h>
 
 #include <cstring>
 #include <fstream>
@@ -61,7 +60,7 @@ void write_be32(uint8_t* p, uint32_t v) {
 }  // namespace
 
 TranslationConfig load_translation_config() {
-    TranslationConfig cfg;  // default: Japanese (english = false)
+    TranslationConfig cfg;  // default: Japanese (english = false), no game_root
 
     std::vector<std::filesystem::path> candidates;
     if (const char* env = std::getenv("TGMA_CONFIG"))
@@ -105,16 +104,22 @@ TranslationConfig load_translation_config() {
         size_t eq = t.find('=');
         if (eq == std::string::npos) continue;
         std::string key = lower(trim(t.substr(0, eq)));
-        std::string val = lower(trim(t.substr(eq + 1)));
+        std::string val = trim(t.substr(eq + 1));   // keep case for paths
 
         if (key == "language") {
-            if (val == "eng") {
+            std::string lv = lower(val);
+            if (lv == "eng") {
                 cfg.english = true;
-            } else if (val == "jap") {
+            } else if (lv == "jap") {
                 cfg.english = false;
             } else {
                 REXLOG_WARN("[tgma translation] unknown language value '{}', keeping default",
                             val);
+            }
+        } else if (key == "game_root") {
+            if (!val.empty()) {
+                cfg.game_root = val;
+                REXLOG_INFO("[tgma translation] game_root = {}", cfg.game_root.string());
             }
         }
     }
@@ -128,6 +133,11 @@ TranslationConfig load_translation_config() {
 bool translation_enabled() {
     if (!g_loaded) return load_translation_config().english;
     return g_config.english;
+}
+
+const std::filesystem::path& game_root() {
+    if (!g_loaded) load_translation_config();
+    return g_config.game_root;
 }
 
 void apply_english_translation(rex::memory::Memory* mem) {

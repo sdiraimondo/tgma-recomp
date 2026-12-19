@@ -1,0 +1,37 @@
+# Configuration des contrôles clavier pour TGM Ace (portage ReXGlue)
+# Section [Input] pour activer l'émulation clavier/souris
+[Input]
+input_backend = "sdl"
+mnk_mode = true
+mnk_mouse = false
+mnk_sensitivity = 1.0
+
+# Section [Input.Keybinds.Controller] pour les touches clavier
+# Syntaxe : chaque valeur est une liste de touches séparées par des virgules.
+# Exemple : "Return,Space" = Entrée OU Espace.
+[Input.Keybinds.Controller]
+keybind_start = "Return"
+keybind_back = "Escape"
+keybind_a = "Space"
+keybind_b = "Backspace"
+keybind_x = "X"
+keybind_y = "C"
+keybind_left_shoulder = "Q"
+keybind_right_shoulder = "W"
+keybind_left_trigger = "A"
+keybind_right_trigger = "S"
+keybind_lstick_press = "F"
+keybind_rstick_press = "K"
+keybind_lstick_up = "Up"
+keybind_lstick_down = "Down"
+keybind_lstick_left = "Left"
+keybind_lstick_right = "Right"
+keybind_rstick_up = "I"
+keybind_rstick_down = "K"
+keybind_rstick_left = "J"
+keybind_rstick_right = "L"
+keybind_dpad_up = "Shift+Up"
+keybind_dpad_down = "Shift+Down"
+keybind_dpad_left = "Shift+Left"
+keybind_dpad_right = "Shift+Right"
+keybind_guide = ""

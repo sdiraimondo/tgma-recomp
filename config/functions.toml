@@ -201,3 +201,8 @@ name = "ind_82331C14"
 [functions."0x8233AFF8"]
 name = "ind_8233AFF8"
 
+# Appel indirect rencontré au runtime (appui Start sur l'écran titre) :
+# stub `li r3,0; blr` (cf. tgma-recomp sub_8210DC68).
+[functions."0x8210DC68"]
+name = "ind_8210DC68"
+

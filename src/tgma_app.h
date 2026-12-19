@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <rex/cvar.h>
 #include <rex/rex_app.h>
 
 class TgmaApp : public rex::ReXApp {
@@ -35,5 +36,35 @@ class TgmaApp : public rex::ReXApp {
     rex::ReXApp::OnPreSetup(config);
     if (config.gpu_plugin.empty())
       config.gpu_plugin = "xenos";
+
+    // TGM Ace: activer l'émulation clavier/souris et définir des contrôles
+    // clavier par défaut optimisés (SetFlagByName passe par le registre par
+    // nom de chaîne, plus sûr que REXCVAR_SET à l'initialisation statique).
+    rex::cvar::SetFlagByName("mnk_mode", "true");
+    rex::cvar::SetFlagByName("keybind_start", "Return");
+    rex::cvar::SetFlagByName("keybind_back", "Escape");
+    rex::cvar::SetFlagByName("keybind_a", "Space");
+    rex::cvar::SetFlagByName("keybind_b", "Backspace");
+    rex::cvar::SetFlagByName("keybind_x", "X");
+    rex::cvar::SetFlagByName("keybind_y", "C");
+    rex::cvar::SetFlagByName("keybind_left_shoulder", "Q");
+    rex::cvar::SetFlagByName("keybind_right_shoulder", "W");
+    rex::cvar::SetFlagByName("keybind_left_trigger", "A");
+    rex::cvar::SetFlagByName("keybind_right_trigger", "S");
+    rex::cvar::SetFlagByName("keybind_lstick_press", "F");
+    rex::cvar::SetFlagByName("keybind_rstick_press", "K");
+    rex::cvar::SetFlagByName("keybind_lstick_up", "Up");
+    rex::cvar::SetFlagByName("keybind_lstick_down", "Down");
+    rex::cvar::SetFlagByName("keybind_lstick_left", "Left");
+    rex::cvar::SetFlagByName("keybind_lstick_right", "Right");
+    rex::cvar::SetFlagByName("keybind_rstick_up", "I");
+    rex::cvar::SetFlagByName("keybind_rstick_down", "K");
+    rex::cvar::SetFlagByName("keybind_rstick_left", "J");
+    rex::cvar::SetFlagByName("keybind_rstick_right", "L");
+    rex::cvar::SetFlagByName("keybind_dpad_up", "Shift+Up");
+    rex::cvar::SetFlagByName("keybind_dpad_down", "Shift+Down");
+    rex::cvar::SetFlagByName("keybind_dpad_left", "Shift+Left");
+    rex::cvar::SetFlagByName("keybind_dpad_right", "Shift+Right");
+    rex::cvar::SetFlagByName("keybind_guide", "");
   }
 };

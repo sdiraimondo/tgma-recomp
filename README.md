@@ -53,6 +53,29 @@ gameplay accessibles au clavier, correctif d'énumération des sauvegardes.
 - Les correctifs locaux du SDK sont archivés dans `patches/` (format
   `git format-patch`, à appliquer sur le SDK ReXGlue v0.10.0 pour reconstruire).
 
+## Version v1.1 (traduction anglaise)
+
+Ajoute la traduction anglaise du patch Xbox `Sakimotor/tgma_eng` intégrée
+directement dans le projet (approche 2, sans delta-patch), pilotée par un
+fichier `config.ini`.
+
+- Tag git : `v1.1`.
+- Paquet binaire autonome Linux amd64 : `./make_release.sh` (défaut `v1.1`)
+  génère `dist/tgma-v1.1-linux-amd64/` et son archive
+  `dist/tgma-v1.1-linux-amd64.tar.gz` (+ SHA256).
+- Le paquet contient en plus `config.ini` (commenté, en anglais) permettant
+  de choisir `language = eng` (anglais) ou `language = jap` (japonais).
+- Recherche du fichier : `$TGMA_CONFIG`, puis `./config.ini`,
+  `<exe_dir>/config.ini`, `<exe_dir>/../config.ini`. Aucun fichier trouvé =
+  japonais par défaut (comportement v1.0.0 préservé).
+- Les chaînes anglaises sont encodées en Shift-JIS dans des tables d'octets
+  C++ (src/tgma_translation_data.{h,cpp}, générées) ; aucune chaîne
+  japonaise n'est commise. Le patch mémoire guest s'applique dans
+  `TgmaApp::OnPostLoadXexImage()` juste après `LoadXexImage()` et avant le
+  lancement guest : remplacement en place pour les 294 chaînes qui tiennent
+  dans leur slot existant, allocation `SystemHeapAlloc()` + mise à jour des
+  15 cellules de pointeurs en big-endian pour les 14 chaînes en overflow.
+
 ## Lancement
 
 ```sh

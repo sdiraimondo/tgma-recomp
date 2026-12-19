@@ -13,6 +13,8 @@ include(generated/rexglue.cmake)
 # Sources
 set(TGMA_SOURCES
     src/main.cpp
+    src/tgma_translation.cpp
+    src/tgma_translation_data.cpp
 )
 
 if(WIN32)

@@ -5,11 +5,11 @@
 # controls.toml, README.md, version.txt, SHA256SUMS + archive .tar.gz.
 # Les données du jeu (XEX/assets propriétaires) ne sont pas incluses.
 #
-# Usage : ./make_release.sh [version]   (défaut : v1.0.0)
+# Usage : ./make_release.sh [version]   (défaut : v1.1)
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION="${1:-v1.0.0}"
+VERSION="${1:-v1.1}"
 SDK_DIR="${SDK_DIR:-/tmp/opencode/rexglue-sdk}"
 SDK_OUT="${SDK_OUT:-$SDK_DIR/out/linux-amd64}"
 NAME="tgma-${VERSION}-linux-amd64"
@@ -30,6 +30,7 @@ cp "$SDK_OUT/librexruntime.so" "$PKG/librexruntime.so"
 cp build/librexgpu-xenos.so "$PKG/librexgpu-xenos.so"
 cp run.sh run_mnk.sh run_keyboard.sh "$PKG/"
 cp config/controls.toml "$PKG/controls.toml"
+cp config.ini "$PKG/config.ini"
 cp README.md "$PKG/README.md"
 chmod +x "$PKG/tgma" "$PKG/run.sh" "$PKG/run_mnk.sh" "$PKG/run_keyboard.sh"
 
@@ -73,7 +74,7 @@ done
 (
   cd "$PKG"
   sha256sum tgma librexruntime.so librexgpu-xenos.so lib*.so.* run.sh run_mnk.sh \
-    run_keyboard.sh controls.toml README.md version.txt > SHA256SUMS
+    run_keyboard.sh controls.toml config.ini README.md version.txt > SHA256SUMS
 )
 tar -C dist -czf "dist/${NAME}.tar.gz" "$NAME"
 (

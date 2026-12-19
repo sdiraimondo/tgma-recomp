@@ -6,6 +6,11 @@
 
 #include <rex/cvar.h>
 #include <rex/rex_app.h>
+#include <rex/memory.h>
+#include <rex/runtime.h>
+#include <cstdio>
+
+#include "tgma_translation.h"
 
 class TgmaApp : public rex::ReXApp {
  public:
@@ -15,6 +20,18 @@ class TgmaApp : public rex::ReXApp {
       rex::ui::WindowedAppContext& ctx) {
     return std::unique_ptr<TgmaApp>(new TgmaApp(ctx, "tgma",
         PPCImageConfig));
+  }
+
+  void OnPostLoadXexImage() override {
+    REXLOG_INFO("[tgma] OnPostLoadXexImage reached");
+    // Load the user configuration (config.ini: language = eng | jap) and,
+    // when English is selected, patch the guest image strings loaded from
+    // default.xex right after LoadXexImage() and before the guest module
+    // launches. This preserves the v1.0.0 Japanese behaviour by default.
+    tgma_translation::load_translation_config();
+    if (tgma_translation::translation_enabled()) {
+      tgma_translation::apply_english_translation(runtime()->memory());
+    }
   }
 
   // Override virtual hooks for customization:

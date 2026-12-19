@@ -20,7 +20,7 @@ GAME_ROOT="${GAME_ROOT:-/home/stephane/Dev/tgma-recomp/private/iso_extract}"
 # fait pas le unlink sur crash/kill : des segments orphelins finissent par
 # remplir /dev/shm (3.9 Go) et les lancements suivants meurent en SIGBUS.
 # On ne nettoie que si aucune instance ne tourne.
-if ! pgrep -x tgma > /dev/null; then
+if ! ps -C tgma -o stat= 2>/dev/null | grep -qv '^Z'; then
   rm -f /dev/shm/xenia_memory_* 2>/dev/null || true
 fi
 
